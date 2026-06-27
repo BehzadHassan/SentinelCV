@@ -90,37 +90,41 @@ async def processing_loop():
             await asyncio.sleep(0.01)
             continue
             
-        # 1. Track
-        tracks = await asyncio.to_thread(tracker.track, frame)
-        system_stats["tracks"] = len(tracks)
-        
-        # 2. Zone Engine
-        alerts = zone_engine.process(tracks, frame)
-        
-        # Keep recent alerts for annotation (fade out after 3 seconds)
-        # For simplicity, we just use the current frame's alerts
-        active_alerts = alerts
-        
-        # 3. Alert Manager (dedup, DB, WS)
-        if alerts:
-            processed = await alert_manager.process_alerts(alerts, frame)
-            system_stats["alerts_today"] += len(processed)
+        # 1. Tracking
+        try:
+            tracks = await asyncio.to_thread(tracker.track, frame)
+            system_stats["tracks"] = len(tracks)
             
-        # 4. Annotator
-        annotated_frame = annotator.annotate(frame, tracks, zone_engine.zones, active_alerts, current_fps)
-        
-        # 5. Streamer
-        streamer.update_frame(annotated_frame)
-        
-        # Calculate FPS
-        frame_count += 1
-        elapsed = time.time() - start_time
-        if elapsed >= 1.0:
-            current_fps = round(frame_count / elapsed, 1)
-            system_stats["fps"] = current_fps
-            frame_count = 0
-            start_time = time.time()
-        
+            # 2. Zone Engine
+            alerts = zone_engine.process(tracks, frame)
+            
+            # Keep recent alerts for annotation (fade out after 3 seconds)
+            # For simplicity, we just use the current frame's alerts
+            active_alerts = alerts
+            
+            # 3. Alert Manager (dedup, DB, WS)
+            if alerts:
+                processed = await alert_manager.process_alerts(alerts, frame)
+                system_stats["alerts_today"] += len(processed)
+                
+            # 4. Annotator
+            annotated_frame = annotator.annotate(frame, tracks, zone_engine.zones, active_alerts, current_fps)
+            
+            # 5. Streamer
+            streamer.update_frame(annotated_frame)
+            
+            # Calculate FPS
+            frame_count += 1
+            elapsed = time.time() - start_time
+            if elapsed >= 1.0:
+                current_fps = round(frame_count / elapsed, 1)
+                system_stats["fps"] = current_fps
+                frame_count = 0
+                start_time = time.time()
+                
+        except Exception as e:
+            print(f"Error in processing pipeline: {e}")
+            
         # Yield to event loop
         await asyncio.sleep(0.001)
 
