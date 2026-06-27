@@ -1,0 +1,17 @@
+# YOLOv8 and Vision
+ultralytics
+opencv-python
+numpy
+
+# Backend API & WebSocket
+fastapi
+uvicorn[standard]
+websockets
+pydantic
+python-multipart
+
+# Database
+sqlalchemy
+
+# Misc
+python-dotenv

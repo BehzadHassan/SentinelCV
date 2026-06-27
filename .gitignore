@@ -1,0 +1,38 @@
+# OS / Environment
+.env
+.DS_Store
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env/
+
+# Node / Next.js
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+out/
+build/
+dist/
+
+# Architecture & Docs
+perimeter_breach_architecture.png
+perimeter_breach_modular_architecture.png
+perimeter_breach_pipeline.md
+
+# Application Data & Uploads
+uploads/
+alerts/
+sentinelcv.db
+yolov8n.pt
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
