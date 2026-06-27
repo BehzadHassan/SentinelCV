@@ -31,6 +31,8 @@ uploads/
 alerts/
 sentinelcv.db
 yolov8n.pt
+yolov8s.pt
+
 
 # IDE / Editor
 .vscode/
