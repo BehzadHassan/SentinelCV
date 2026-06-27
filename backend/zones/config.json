@@ -1,1 +1,1 @@
-[{"name": "dsfsdf", "type": "restricted", "polygon": [[546, 615], [864, 432], [1026, 534], [648, 672], [546, 617]], "threshold": 0}]
+[{"name": "dsfsdf", "type": "restricted", "polygon": [[546, 615], [864, 432], [1026, 534], [648, 672], [546, 617]], "threshold": 0}, {"name": "qwe", "type": "abandoned_object", "polygon": [[762, 431], [702, 466], [405, 404], [563, 339], [781, 427]], "threshold": 2}]
