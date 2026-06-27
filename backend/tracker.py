@@ -2,7 +2,7 @@ from ultralytics import YOLO
 import torch
 
 class Tracker:
-    def __init__(self, model_name='yolov8n.pt', conf_threshold=0.45):
+    def __init__(self, model_name='yolov8s.pt', conf_threshold=0.25):
         self.conf_threshold = conf_threshold
         self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         
@@ -18,7 +18,7 @@ class Tracker:
 
     def track(self, frame):
         """
-        Runs YOLOv8n + ByteTrack.
+        Runs YOLOv8s + ByteTrack.
         Returns a list of tracks: [track_id, bbox(x1, y1, x2, y2), class_id, age]
         """
         # Run inference with tracking
