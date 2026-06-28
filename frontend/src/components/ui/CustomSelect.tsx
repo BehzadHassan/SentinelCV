@@ -12,9 +12,10 @@ interface CustomSelectProps {
   onChange: (value: string) => void
   className?: string
   buttonClassName?: string
+  align?: 'left' | 'right'
 }
 
-export function CustomSelect({ options, value, onChange, className = '', buttonClassName = '' }: CustomSelectProps) {
+export function CustomSelect({ options, value, onChange, className = '', buttonClassName = '', align = 'right' }: CustomSelectProps) {
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -35,14 +36,14 @@ export function CustomSelect({ options, value, onChange, className = '', buttonC
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full h-full flex items-center justify-between outline-none bg-transparent ${buttonClassName}`}
+        className={`w-full h-full flex items-center justify-between outline-none bg-transparent cursor-pointer hover:opacity-80 transition-opacity ${buttonClassName}`}
       >
         <span className="truncate pr-4">{selectedOption?.label}</span>
         <ChevronDown className={`w-4 h-4 text-slate-400 pointer-events-none transition-transform duration-200 flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 top-[calc(100%+8px)] left-0 min-w-full w-max bg-[#0f172a] border border-slate-700/80 rounded-xl shadow-[0_12px_40px_rgb(0,0,0,0.6)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className={`absolute z-50 top-[calc(100%+8px)] ${align === 'right' ? 'right-0' : 'left-0'} min-w-full w-max bg-[#0f172a] border border-slate-700/80 rounded-xl shadow-[0_12px_40px_rgb(0,0,0,0.6)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200`}>
           <div className="max-h-60 overflow-y-auto custom-scrollbar p-1.5 flex flex-col gap-0.5">
             {options.map((option) => (
               <button
@@ -52,7 +53,7 @@ export function CustomSelect({ options, value, onChange, className = '', buttonC
                   onChange(option.value)
                   setIsOpen(false)
                 }}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition-colors ${
                   value === option.value 
                     ? 'bg-cyan-500/15 text-cyan-400' 
                     : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-100'

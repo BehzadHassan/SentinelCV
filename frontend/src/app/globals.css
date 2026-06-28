@@ -3,7 +3,15 @@
 @layer base {
   body {
     background-color: #050505;
-    color: var(--color-white);
+    color: #ffffff;
+  }
+  
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  
+  button:disabled, [role="button"]:disabled {
+    cursor: not-allowed;
   }
 }
 
@@ -73,15 +81,15 @@
   }
 
   .app-select {
-    @apply h-12 rounded-xl border border-white/10 bg-slate-950/70 px-4 text-sm text-slate-100 outline-none transition focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20;
+    @apply h-12 rounded-xl border border-white/10 bg-slate-950/70 px-4 text-sm text-slate-100 outline-none transition focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20 cursor-pointer;
   }
 
   .app-button {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition hover:border-cyan-400/40 hover:bg-cyan-500/15;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-2.5 text-sm font-semibold text-cyan-100 transition hover:border-cyan-400/40 hover:bg-cyan-500/15 cursor-pointer;
   }
 
   .app-button-muted {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-white/20 hover:bg-slate-900/80;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-white/20 hover:bg-slate-900/80 cursor-pointer;
   }
 
   .app-table-shell {

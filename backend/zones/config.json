@@ -1,1 +1,1 @@
-[{"name": "sdf", "type": "loitering", "polygon": [[882, 290], [1219, 360], [872, 913], [449, 903], [882, 295]], "threshold": 5}, {"name": "sdfdsf", "type": "restricted", "polygon": [[1438, 382], [1815, 480], [1588, 1054], [1143, 1027], [1441, 387]], "threshold": 0}]
+[{"name": "gate", "type": "restricted", "polygon": [[1525, 382], [1701, 447], [1590, 1049], [1135, 1054], [1560, 339]], "threshold": 0}]

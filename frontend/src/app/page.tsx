@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, FormEvent } from 'react'
-import { AlertTriangle, Info, Clock, AlertOctagon, Settings, Video, Plug, Camera, Film, Shield, ScanLine, Maximize, Activity } from 'lucide-react'
+import { AlertTriangle, Info, Clock, AlertOctagon, Settings, Video, Plug, Camera, Film, Shield, ScanLine, Maximize, Activity, Minimize } from 'lucide-react'
 import { toast } from 'sonner'
 
 type Alert = {
@@ -23,8 +23,25 @@ export default function Home() {
   const [sourceType, setSourceType] = useState('webcam') // webcam, rtsp, file
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [isUpdatingSource, setIsUpdatingSource] = useState(false)
+  const videoContainerRef = useRef<HTMLDivElement>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      videoContainerRef.current?.requestFullscreen().catch((err) => {
+        toast.error(`Error attempting to enable fullscreen: ${err.message}`)
+      })
+    } else {
+      document.exitFullscreen()
+    }
+  }
 
   useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement)
+    }
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+
     // Add cache-busting timestamp on client-side to avoid SSR hydration mismatch
     setStreamSrc(`http://localhost:8000/stream?t=${Date.now()}`)
 
@@ -73,6 +90,7 @@ export default function Home() {
       clearTimeout(reconnectTimeout)
       ws.current?.close()
       setStreamSrc('')
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
     }
   }, [])
 
@@ -152,10 +170,10 @@ export default function Home() {
           </button>
         </div>
 
-        <div className="app-panel-strong flex-1 overflow-hidden relative flex flex-col group min-h-0">
+        <div ref={videoContainerRef} className="app-panel-strong flex-1 overflow-hidden relative flex flex-col group min-h-0">
           {/* Overlay Status Bar */}
           <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-[#020617]/90 to-transparent z-10 flex justify-between items-start pointer-events-none">
-            <div className="flex gap-3">
+            <div className={`flex gap-3 ${isFullscreen ? 'hidden' : ''}`}>
               <div className="flex items-center gap-2 bg-[#020617]/80 backdrop-blur-md px-3 py-1.5 rounded-md border border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
                 <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
                 <span className="text-[10px] font-bold text-red-400 tracking-[0.2em] uppercase">Rec</span>
@@ -165,14 +183,18 @@ export default function Home() {
                 SRC: {currentSource === '0' ? 'DEV_00' : currentSource.split('/').pop()?.substring(0, 15)}
               </div>
             </div>
-            <div className="flex gap-3">
-              <div className="bg-[#020617]/80 backdrop-blur-md border border-cyan-500/30 px-3 py-1.5 rounded-md flex items-center gap-2">
+            <div className="flex gap-3 ml-auto">
+              <div className={`bg-[#020617]/80 backdrop-blur-md border border-cyan-500/30 px-3 py-1.5 rounded-md flex items-center gap-2 ${isFullscreen ? 'hidden' : ''}`}>
                 <Activity className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="text-cyan-300 text-[10px] font-bold tracking-[0.2em] uppercase">Engine: YOLOv8 + ByteTrack</span>
               </div>
-              <div className="bg-[#020617]/80 backdrop-blur-md border border-slate-700/80 px-2 py-1.5 rounded-md">
-                <Maximize className="w-3.5 h-3.5 text-slate-400" />
-              </div>
+              <button 
+                onClick={toggleFullscreen}
+                className="bg-[#020617]/80 backdrop-blur-md border border-slate-700/80 px-2 py-1.5 rounded-md hover:bg-slate-800 transition-colors pointer-events-auto cursor-pointer"
+                title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+              >
+                {isFullscreen ? <Minimize className="w-3.5 h-3.5 text-slate-400 hover:text-slate-200" /> : <Maximize className="w-3.5 h-3.5 text-slate-400 hover:text-slate-200" />}
+              </button>
             </div>
           </div>
 
@@ -200,23 +222,7 @@ export default function Home() {
               </div>
             )}
             
-            {/* Tactical overlay elements */}
-            <div className="absolute inset-0 pointer-events-none">
-              {/* Corner brackets */}
-              <div className="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-cyan-500/40" />
-              <div className="absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-cyan-500/40" />
-              <div className="absolute bottom-8 left-8 w-16 h-16 border-b-2 border-l-2 border-cyan-500/40" />
-              <div className="absolute bottom-8 right-8 w-16 h-16 border-b-2 border-r-2 border-cyan-500/40" />
-              
-              {/* Crosshairs */}
-              <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-cyan-500/20" />
-              <div className="absolute left-1/2 top-0 bottom-0 w-[1px] bg-cyan-500/20" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 border border-cyan-500/40 rounded-full" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 bg-cyan-400 rounded-full" />
-              
-              {/* Scanline effect */}
-              <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] opacity-20" />
-            </div>
+
           </div>
         </div>
       </div>
@@ -294,15 +300,15 @@ export default function Home() {
               <div className="space-y-3">
                 <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Source Type</label>
                 <div className="grid grid-cols-3 gap-3">
-                  <button type="button" onClick={() => { setSourceType('webcam'); setNewSource('0') }} className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'webcam' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-500 hover:text-slate-300'}`}>
+                  <button type="button" onClick={() => { setSourceType('webcam'); setNewSource('0') }} className={`cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'webcam' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)] scale-105' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-800/80 text-slate-500 hover:text-slate-200'}`}>
                     <Camera className="w-6 h-6" />
                     <span className="text-[11px] font-bold uppercase tracking-wider">Device</span>
                   </button>
-                  <button type="button" onClick={() => { setSourceType('rtsp'); setNewSource('rtsp://') }} className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'rtsp' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-500 hover:text-slate-300'}`}>
+                  <button type="button" onClick={() => { setSourceType('rtsp'); setNewSource('rtsp://') }} className={`cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'rtsp' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)] scale-105' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-800/80 text-slate-500 hover:text-slate-200'}`}>
                     <Video className="w-6 h-6" />
                     <span className="text-[11px] font-bold uppercase tracking-wider">RTSP/IP</span>
                   </button>
-                  <button type="button" onClick={() => { setSourceType('file'); setNewSource(''); setSelectedFile(null) }} className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'file' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-500 hover:text-slate-300'}`}>
+                  <button type="button" onClick={() => { setSourceType('file'); setNewSource(''); setSelectedFile(null) }} className={`cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'file' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)] scale-105' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-800/80 text-slate-500 hover:text-slate-200'}`}>
                     <Film className="w-6 h-6" />
                     <span className="text-[11px] font-bold uppercase tracking-wider">Upload</span>
                   </button>
