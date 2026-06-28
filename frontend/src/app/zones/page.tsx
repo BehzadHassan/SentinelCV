@@ -35,6 +35,10 @@ export default function ZoneEditor() {
       setBgWidth(img.width)
       setBgHeight(img.height)
     }
+    img.onerror = () => {
+      // Retry fetching if frame is not ready yet
+      setTimeout(captureFrame, 1000)
+    }
   }
 
   useEffect(() => {
