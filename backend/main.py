@@ -108,7 +108,8 @@ async def processing_loop():
                 system_stats["alerts_today"] += len(processed)
                 
             # 4. Annotator
-            annotated_frame = annotator.annotate(frame, tracks, zone_engine.zones, active_alerts, current_fps)
+            class_names = tracker.names if tracker else None
+            annotated_frame = annotator.annotate(frame, tracks, zone_engine.zones, active_alerts, current_fps, class_names=class_names)
             
             # 5. Streamer
             streamer.update_frame(annotated_frame)

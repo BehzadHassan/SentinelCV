@@ -11,7 +11,7 @@ class Tracker:
             self.model.to(self.device)
             self.model.half()
             
-        self.target_classes = [0, 24, 26, 28]
+        self.names = self.model.names
         # Keep track of age: how many frames a track has been alive
         # dict: track_id -> frames_alive
         self.track_ages = {}
@@ -19,14 +19,13 @@ class Tracker:
     def track(self, frame):
         """
         Runs YOLOv8s + ByteTrack.
-        Returns a list of tracks: [track_id, bbox(x1, y1, x2, y2), class_id, age]
+        Returns a list of tracks: [track_id, bbox(x1, y1, x2, y2), class_id, age, conf]
         """
-        # Run inference with tracking
+        # Run inference with tracking (detect all classes)
         results = self.model.track(
             frame, 
             persist=True, 
             tracker="bytetrack.yaml", 
-            classes=self.target_classes, 
             conf=self.conf_threshold, 
             verbose=False,
             half=(self.device == 'cuda')
@@ -43,6 +42,7 @@ class Tracker:
                 for i, box in enumerate(boxes):
                     x1, y1, x2, y2 = box.xyxy[0].tolist()
                     cls = int(box.cls[0].item())
+                    conf = box.conf[0].item()
                     track_id = track_ids[i]
                     
                     # Update age
@@ -53,7 +53,8 @@ class Tracker:
                         track_id,
                         [int(x1), int(y1), int(x2), int(y2)],
                         cls,
-                        age
+                        age,
+                        conf
                     ])
                     current_frame_ids.add(track_id)
                     

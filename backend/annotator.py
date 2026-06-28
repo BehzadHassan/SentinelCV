@@ -6,7 +6,7 @@ class Annotator:
         # Class names mapping
         self.names = {0: 'person', 24: 'backpack', 26: 'handbag', 28: 'suitcase'}
 
-    def annotate(self, frame, tracks, zones, active_alerts, fps=0.0):
+    def annotate(self, frame, tracks, zones, active_alerts, fps=0.0, class_names=None):
         """
         Draws tracks, zones, and alerts on the frame.
         """
@@ -31,7 +31,7 @@ class Annotator:
             cv2.putText(annotated, zone['name'], (poly[0][0][0], poly[0][0][1] - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
             
         # 2. Draw Tracks
-        for track_id, bbox, cls, age in tracks:
+        for track_id, bbox, cls, age, conf in tracks:
             x1, y1, x2, y2 = bbox
             
             # Check if this track is currently triggering an alert
@@ -42,7 +42,9 @@ class Annotator:
             else:
                 color = (0, 255, 0)  # Green for normal
                 
-            label = f"ID:{track_id} {self.names.get(cls, str(cls))}"
+            names_dict = class_names if class_names is not None else self.names
+            class_name = names_dict.get(cls, str(cls))
+            label = f"ID:{track_id} {class_name} {conf:.2f}"
             cv2.rectangle(annotated, (x1, y1), (x2, y2), color, 2)
             cv2.putText(annotated, label, (x1, y1 - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
 

@@ -33,7 +33,7 @@ class ZoneEngine:
         bags = []
         
         for t in tracks:
-            track_id, bbox, cls, age = t
+            track_id, bbox, cls, age, conf = t
             x1, y1, x2, y2 = bbox
             centroid = (int((x1 + x2) / 2), int((y1 + y2) / 2))
             track_info = {
@@ -42,7 +42,7 @@ class ZoneEngine:
             }
             if cls == 0:
                 persons.append(track_info)
-            else: # backpack=24, handbag=26, suitcase=28
+            elif cls in [24, 26, 28]: # backpack=24, handbag=26, suitcase=28
                 bags.append(track_info)
 
         # Track which person/bag is in which zone
