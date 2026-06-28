@@ -95,7 +95,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     { name: 'Zone Rules', path: '/zones', icon: <LayoutDashboard className="w-4 h-4" /> },
     { name: 'Alert History', path: '/alerts', icon: <History className="w-4 h-4" /> },
     { name: 'Analytics', path: '/analytics', icon: <Activity className="w-4 h-4" /> },
-    { name: 'Test Feed', path: '/test', icon: <Monitor className="w-4 h-4" /> },
   ]
 
   return (

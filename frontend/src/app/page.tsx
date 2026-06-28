@@ -85,6 +85,14 @@ export default function Home() {
 
     connectWs()
 
+    // Fetch initial source
+    fetch('http://localhost:8000/source')
+      .then(res => res.json())
+      .then(data => {
+        if (data.path) setCurrentSource(String(data.path))
+      })
+      .catch(err => console.error("Failed to fetch initial source:", err))
+
     return () => {
       shouldReconnect = false
       clearTimeout(reconnectTimeout)
@@ -101,6 +109,24 @@ export default function Home() {
       case 'abandoned_object': return { icon: <AlertTriangle className="text-yellow-500 w-4 h-4" />, border: 'border-yellow-500/30', bg: 'bg-yellow-500/5', shadow: 'shadow-[inset_4px_0_0_rgba(234,179,8,1)]' }
       default: return { icon: <Info className="text-cyan-500 w-4 h-4" />, border: 'border-cyan-500/30', bg: 'bg-cyan-500/5', shadow: 'shadow-[inset_4px_0_0_rgba(6,182,212,1)]' }
     }
+  }
+
+  const handleOpenSettings = () => {
+    let type = 'webcam'
+    let sourceStr = currentSource
+
+    if (currentSource.startsWith('rtsp://') || currentSource.startsWith('http://')) {
+      type = 'rtsp'
+    } else if (currentSource !== '0' && currentSource !== '1' && currentSource.includes('.')) {
+      type = 'file'
+    } else {
+      type = 'webcam'
+    }
+
+    setSourceType(type)
+    setNewSource(sourceStr)
+    setSelectedFile(null)
+    setShowSettings(true)
   }
 
   const handleUpdateSource = async (e: FormEvent) => {
@@ -162,7 +188,7 @@ export default function Home() {
             </div>
           </div>
           <button 
-            onClick={() => setShowSettings(true)}
+            onClick={handleOpenSettings}
             className="app-button-muted group"
           >
             <Settings className="w-4 h-4 group-hover:text-cyan-400 group-hover:rotate-90 transition-all duration-300" />
