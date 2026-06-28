@@ -6,7 +6,12 @@ import { Activity, AlertTriangle, Users, BarChart3, Database } from 'lucide-reac
 
 export default function Analytics() {
   const [stats, setStats] = useState({ tracks: 0, alerts_today: 0 })
-  const [alerts, setAlerts] = useState<any[]>([])
+  const [alerts, setAlerts] = useState<AlertRecord[]>([])
+
+  type AlertRecord = {
+    timestamp: number
+    type: string
+  }
 
   useEffect(() => {
     // Fetch stats
@@ -42,6 +47,8 @@ export default function Analytics() {
   const COLORS = ['#ef4444', '#f59e0b', '#eab308']
 
   // Group by hour for bar chart
+  type HourBucket = { time: string; Breach: number; Loitering: number; Abandoned: number }
+
   const alertsByHour = alerts.reduce((acc, alert) => {
     const hour = new Date(alert.timestamp * 1000).getHours()
     const label = `${hour.toString().padStart(2, '0')}:00`
@@ -54,13 +61,13 @@ export default function Analytics() {
     else if (alert.type === 'abandoned_object') acc[label].Abandoned++
       
     return acc
-  }, {} as Record<string, any>)
+  }, {} as Record<string, HourBucket>)
 
-  const barData = Object.values(alertsByHour).sort((a: any, b: any) => parseInt(a.time) - parseInt(b.time))
+  const barData = Object.values(alertsByHour).sort((a, b) => parseInt(a.time, 10) - parseInt(b.time, 10))
 
   return (
-    <div className="flex flex-col gap-6 h-full pb-10 relative z-10 pt-6">
-      <div className="flex items-center gap-4 bg-[#020617]/50 p-6 rounded-xl border border-slate-800/80 backdrop-blur-md shadow-lg">
+    <div className="app-page pb-10 pt-6">
+      <div className="app-panel p-6 flex items-center gap-4">
         <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-lg">
           <BarChart3 className="w-6 h-6 text-cyan-400" />
         </div>
@@ -73,7 +80,7 @@ export default function Analytics() {
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#020617]/50 border border-slate-800/80 rounded-xl p-6 flex items-center gap-4 shadow-lg backdrop-blur-md relative overflow-hidden group">
+        <div className="app-kpi flex items-center gap-4 relative overflow-hidden group">
           <div className="absolute top-0 left-0 w-1 h-full bg-cyan-500" />
           <div className="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <Users className="w-32 h-32 text-cyan-500" />
@@ -87,7 +94,7 @@ export default function Analytics() {
           </div>
         </div>
         
-        <div className="bg-[#020617]/50 border border-slate-800/80 rounded-xl p-6 flex items-center gap-4 shadow-lg backdrop-blur-md relative overflow-hidden group">
+        <div className="app-kpi flex items-center gap-4 relative overflow-hidden group">
           <div className="absolute top-0 left-0 w-1 h-full bg-red-500" />
           <div className="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <AlertTriangle className="w-32 h-32 text-red-500" />
@@ -101,7 +108,7 @@ export default function Analytics() {
           </div>
         </div>
 
-        <div className="bg-[#020617]/50 border border-slate-800/80 rounded-xl p-6 flex items-center gap-4 shadow-lg backdrop-blur-md relative overflow-hidden group">
+        <div className="app-kpi flex items-center gap-4 relative overflow-hidden group">
           <div className="absolute top-0 left-0 w-1 h-full bg-blue-500" />
           <div className="absolute -right-4 -top-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <Database className="w-32 h-32 text-blue-500" />
@@ -117,7 +124,7 @@ export default function Analytics() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-2 flex-1 min-h-[400px]">
-        <div className="bg-[#020617]/80 border border-slate-800/80 rounded-xl p-6 flex flex-col shadow-xl backdrop-blur-xl relative">
+        <div className="app-panel-strong p-6 flex flex-col relative">
           <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-slate-600 to-transparent opacity-50" />
           <h3 className="text-slate-100 font-bold mb-6 flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-cyan-400" />
@@ -147,7 +154,7 @@ export default function Analytics() {
           </div>
         </div>
 
-        <div className="bg-[#020617]/80 border border-slate-800/80 rounded-xl p-6 flex flex-col shadow-xl backdrop-blur-xl relative">
+        <div className="app-panel-strong p-6 flex flex-col relative">
           <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-slate-600 to-transparent opacity-50" />
           <h3 className="text-slate-100 font-bold mb-6 flex items-center gap-2">
             <Activity className="w-4 h-4 text-cyan-400" />

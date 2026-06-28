@@ -5,7 +5,7 @@ import './globals.css'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, ReactNode } from 'react'
-import { Activity, Shield, Camera, LayoutDashboard, History, Settings, Video, Wifi, WifiOff, Loader2, Monitor } from 'lucide-react'
+import { Activity, Shield, LayoutDashboard, History, Video, Wifi, WifiOff, Loader2, Monitor } from 'lucide-react'
 import { Toaster } from 'sonner'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -16,8 +16,6 @@ function ServerStatus() {
   const [latency, setLatency] = useState<number | null>(null)
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    
     const checkStatus = async () => {
       const start = performance.now()
       try {
@@ -32,13 +30,13 @@ function ServerStatus() {
         } else {
           setStatus('offline')
         }
-      } catch (err) {
+      } catch {
         setStatus('offline')
       }
     }
 
     checkStatus()
-    interval = setInterval(checkStatus, 3000)
+    const interval: NodeJS.Timeout = setInterval(checkStatus, 3000)
     
     return () => clearInterval(interval)
   }, [])
@@ -105,11 +103,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <title>SentinelCV Enterprise</title>
       </head>
-      <body className={`${inter.variable} ${mono.variable} font-sans bg-[#020617] text-slate-200 h-screen overflow-hidden flex antialiased selection:bg-cyan-500/30`}>
+      <body className={`${inter.variable} ${mono.variable} font-sans bg-slate-950 text-slate-200 h-screen overflow-hidden flex antialiased selection:bg-cyan-500/30 selection:text-white`}>
         {/* Sidebar */}
-        <aside className="w-[260px] bg-[#020617]/95 border-r border-slate-800/80 backdrop-blur-2xl flex flex-col fixed inset-y-0 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
-          <div className="h-20 flex items-center gap-3 px-6 border-b border-slate-800/80 bg-slate-900/20">
-            <div className="p-2 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg shadow-[0_0_15px_rgba(6,182,212,0.3)] border border-cyan-400/20">
+        <aside className="w-[260px] bg-slate-950/92 border-r border-white/8 backdrop-blur-2xl flex flex-col fixed inset-y-0 z-50 shadow-[4px_0_40px_rgba(2,6,23,0.6)]">
+          <div className="h-20 flex items-center gap-3 px-6 border-b border-white/8 bg-white/[0.02]">
+            <div className="p-2 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg shadow-[0_0_18px_rgba(6,182,212,0.28)] border border-cyan-400/20">
               <Shield className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -150,10 +148,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 ml-[260px] p-6 overflow-hidden relative h-screen flex flex-col">
+        <main className="flex-1 ml-[260px] p-6 overflow-hidden relative h-screen flex flex-col bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.08),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.1),transparent_26%)]">
           {/* Background Pattern with Blur */}
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed opacity-20 pointer-events-none -z-20"></div>
-          <div className="absolute inset-0 backdrop-blur-[3px] pointer-events-none -z-20 bg-[#020617]/40"></div>
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.06),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(34,211,238,0.08),transparent_30%)] pointer-events-none -z-20"></div>
+          <div className="absolute inset-0 backdrop-blur-[3px] pointer-events-none -z-20 bg-slate-950/35"></div>
 
           {/* Subtle background glow */}
           <div className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-3/4 h-[600px] bg-cyan-900/10 blur-[150px] rounded-full pointer-events-none -z-10" />

@@ -7,13 +7,10 @@ export default function TestFeed() {
   const processedRef = useRef<HTMLImageElement>(null)
   const [rawSize, setRawSize] = useState('')
   const [processedSize, setProcessedSize] = useState('')
-  const [streamUrl, setStreamUrl] = useState('')
-  const [rawUrl, setRawUrl] = useState('')
+  const streamUrl = 'http://localhost:8000/stream'
+  const rawUrl = 'http://localhost:8000/raw-stream'
 
   useEffect(() => {
-    setStreamUrl(`http://localhost:8000/stream?t=${Date.now()}`)
-    setRawUrl(`http://localhost:8000/raw-stream?t=${Date.now()}`)
-
     const interval = setInterval(() => {
       if (rawRef.current && rawRef.current.naturalWidth) {
         setRawSize(`${rawRef.current.naturalWidth} × ${rawRef.current.naturalHeight}`)
@@ -26,10 +23,10 @@ export default function TestFeed() {
   }, [])
 
   return (
-    <div className="h-full overflow-auto custom-scrollbar">
-      <div className="p-2">
-        <h2 className="text-xl font-semibold text-gray-200 mb-2">Feed Diagnostic Test</h2>
-        <p className="text-gray-500 text-sm mb-5">
+    <div className="h-full overflow-auto custom-scrollbar app-page">
+      <div className="app-panel p-6">
+        <h2 className="text-xl font-semibold text-slate-100 mb-2 tracking-tight">Feed Diagnostic Test</h2>
+        <p className="text-slate-400 text-sm mb-5">
           Both images have ZERO CSS sizing. They render at exact native backend resolution.
         </p>
 
