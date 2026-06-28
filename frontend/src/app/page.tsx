@@ -28,20 +28,48 @@ export default function Home() {
     // Fetch initial source
     fetch('http://localhost:8000/source')
       .then(res => res.json())
-      .then(data => setCurrentSource(data.path))
+      .then(data => setCurrentSource(String(data.path ?? '0')))
       .catch(() => {})
 
     setStreamSrc(`http://localhost:8000/stream?t=${Date.now()}`)
 
-    // Connect to WebSocket
-    ws.current = new WebSocket('ws://localhost:8000/ws/alerts')
-    
-    ws.current.onmessage = (event) => {
-      const alert: Alert = JSON.parse(event.data)
-      setAlerts((prev) => [alert, ...prev].slice(0, 50)) 
+    // Connect to WebSocket with auto-reconnection
+    let reconnectTimeout: NodeJS.Timeout
+    let reconnectDelay = 1000
+    let shouldReconnect = true
+
+    const connectWs = () => {
+      const socket = new WebSocket('ws://localhost:8000/ws/alerts')
+      ws.current = socket
+
+      socket.onopen = () => {
+        reconnectDelay = 1000 // Reset delay on successful connection
+      }
+
+      socket.onmessage = (event) => {
+        const alert: Alert = JSON.parse(event.data)
+        setAlerts((prev) => [alert, ...prev].slice(0, 50))
+      }
+
+      socket.onclose = () => {
+        if (shouldReconnect) {
+          reconnectTimeout = setTimeout(() => {
+            connectWs()
+            reconnectDelay = Math.min(reconnectDelay * 1.5, 10000) // Cap at 10s
+          }, reconnectDelay)
+        }
+      }
+
+      socket.onerror = () => {
+        socket.close() // Will trigger onclose → reconnect
+      }
     }
 
+    connectWs()
+
     return () => {
+      shouldReconnect = false
+      clearTimeout(reconnectTimeout)
       ws.current?.close()
       setStreamSrc('')
     }
@@ -78,7 +106,7 @@ export default function Home() {
       
       const data = await res.json()
       if (data.status === 'success') {
-        setCurrentSource(data.source)
+        setCurrentSource(String(data.source ?? '0'))
         // Refresh the video stream completely
         setStreamSrc('')
         setTimeout(() => setStreamSrc(`http://localhost:8000/stream?t=${Date.now()}`), 500)
@@ -135,7 +163,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex-1 bg-black/90 relative flex items-center justify-center min-h-0 overflow-hidden">
+          <div className="flex-1 bg-black relative flex items-center justify-center min-h-0 overflow-hidden">
             {isUpdatingSource ? (
               <div className="flex flex-col items-center gap-4 animate-pulse">
                 <div className="w-12 h-12 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
@@ -146,7 +174,7 @@ export default function Home() {
               <img 
                 src={streamSrc} 
                 alt="Live Stream" 
-                className="w-full h-full object-contain"
+                style={{ maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', display: 'block' }}
               />
             ) : (
               <div className="text-gray-600 font-medium tracking-widest uppercase">Stream Offline</div>
@@ -237,6 +265,7 @@ export default function Home() {
                 </label>
                 {sourceType === 'file' ? (
                   <input 
+                    key="file-input"
                     type="file"
                     accept="video/mp4,video/x-m4v,video/*"
                     onChange={e => setSelectedFile(e.target.files?.[0] || null)}
@@ -245,8 +274,9 @@ export default function Home() {
                   />
                 ) : (
                   <input 
+                    key="text-input"
                     type="text"
-                    value={newSource || ''}
+                    value={newSource ?? ''}
                     onChange={e => setNewSource(e.target.value)}
                     className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-all font-mono text-sm"
                     placeholder={sourceType === 'rtsp' ? 'rtsp://user:pass@ip/stream' : 'Device Index (e.g., 0)'}

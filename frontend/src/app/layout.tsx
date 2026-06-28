@@ -5,7 +5,7 @@ import './globals.css'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState, ReactNode } from 'react'
-import { Activity, Shield, Camera, LayoutDashboard, History, Settings, Video, Wifi, WifiOff, Loader2 } from 'lucide-react'
+import { Activity, Shield, Camera, LayoutDashboard, History, Settings, Video, Wifi, WifiOff, Loader2, Monitor } from 'lucide-react'
 import { Toaster } from 'sonner'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -96,6 +96,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     { name: 'Zone Rules', path: '/zones', icon: <LayoutDashboard className="w-5 h-5" /> },
     { name: 'Alert History', path: '/alerts', icon: <History className="w-5 h-5" /> },
     { name: 'Analytics', path: '/analytics', icon: <Activity className="w-5 h-5" /> },
+    { name: 'Test Feed', path: '/test', icon: <Monitor className="w-5 h-5" /> },
   ]
 
   return (
@@ -145,11 +146,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 ml-64 p-6 overflow-hidden relative h-screen">
+        <main className="flex-1 ml-64 p-6 overflow-hidden relative h-screen flex flex-col">
           {/* Subtle background glow */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[500px] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none -z-10" />
           
-          <div className="max-w-7xl mx-auto h-full flex flex-col">
+          <div className="max-w-7xl mx-auto flex-1 flex flex-col min-h-0 w-full">
             {children}
           </div>
         </main>

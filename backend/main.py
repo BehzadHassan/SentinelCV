@@ -92,7 +92,7 @@ async def processing_loop():
             
         # 1. Tracking
         try:
-            tracks = await asyncio.to_thread(tracker.track, frame)
+            tracks = await asyncio.to_thread(tracker.track, frame.copy())
             system_stats["tracks"] = len(tracks)
             
             # 2. Zone Engine
@@ -159,6 +159,25 @@ def get_current_frame():
 @app.get("/stream")
 async def video_stream():
     return StreamingResponse(streamer.generate(), media_type="multipart/x-mixed-replace; boundary=frame")
+
+@app.get("/raw-stream")
+async def raw_video_stream():
+    """Raw stream directly from camera - no processing, for debugging."""
+    async def raw_generate():
+        while True:
+            if not vs:
+                await asyncio.sleep(1)
+                continue
+            frame = vs.read()
+            if frame is None:
+                await asyncio.sleep(0.05)
+                continue
+            ret, buffer = cv2.imencode('.jpg', frame)
+            if ret:
+                yield (b'--frame\r\n'
+                       b'Content-Type: image/jpeg\r\n\r\n' + buffer.tobytes() + b'\r\n')
+            await asyncio.sleep(1/25.0)
+    return StreamingResponse(raw_generate(), media_type="multipart/x-mixed-replace; boundary=frame")
 
 @app.websocket("/ws/alerts")
 async def websocket_endpoint(websocket: WebSocket):
