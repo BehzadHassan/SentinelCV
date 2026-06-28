@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useRef, FormEvent } from 'react'
-import { AlertTriangle, Info, Clock, AlertOctagon, Settings, Video, Plug, Camera, Film, Shield } from 'lucide-react'
+import { AlertTriangle, Info, Clock, AlertOctagon, Settings, Video, Plug, Camera, Film, Shield, ScanLine, Maximize, Activity } from 'lucide-react'
 import { toast } from 'sonner'
 
 type Alert = {
@@ -75,12 +75,12 @@ export default function Home() {
     }
   }, [])
 
-  const getAlertIcon = (type: string) => {
+  const getAlertStyle = (type: string) => {
     switch(type) {
-      case 'restricted_breach': return <AlertOctagon className="text-red-500 w-5 h-5" />
-      case 'loitering': return <Clock className="text-orange-500 w-5 h-5" />
-      case 'abandoned_object': return <AlertTriangle className="text-yellow-500 w-5 h-5" />
-      default: return <Info className="text-blue-500 w-5 h-5" />
+      case 'restricted_breach': return { icon: <AlertOctagon className="text-red-500 w-4 h-4" />, border: 'border-red-500/30', bg: 'bg-red-500/5', shadow: 'shadow-[inset_4px_0_0_rgba(239,68,68,1)]' }
+      case 'loitering': return { icon: <Clock className="text-amber-500 w-4 h-4" />, border: 'border-amber-500/30', bg: 'bg-amber-500/5', shadow: 'shadow-[inset_4px_0_0_rgba(245,158,11,1)]' }
+      case 'abandoned_object': return { icon: <AlertTriangle className="text-yellow-500 w-4 h-4" />, border: 'border-yellow-500/30', bg: 'bg-yellow-500/5', shadow: 'shadow-[inset_4px_0_0_rgba(234,179,8,1)]' }
+      default: return { icon: <Info className="text-cyan-500 w-4 h-4" />, border: 'border-cyan-500/30', bg: 'bg-cyan-500/5', shadow: 'shadow-[inset_4px_0_0_rgba(6,182,212,1)]' }
     }
   }
 
@@ -123,112 +123,156 @@ export default function Home() {
   }
 
   return (
-    <div className="flex gap-6 h-full pb-6">
+    <div className="flex gap-6 h-full pb-6 relative z-10">
       {/* Main Video Area */}
       <div className="flex-1 flex flex-col gap-4 min-w-0">
-        <div className="flex justify-between items-end">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-100 tracking-tight">Live Intelligence View</h2>
-            <p className="text-sm text-gray-400 mt-1">Real-time threat detection and tracking.</p>
+        <div className="flex justify-between items-end bg-[#020617]/50 p-4 rounded-xl border border-slate-800/80 backdrop-blur-md shadow-lg">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-lg">
+              <ScanLine className="w-6 h-6 text-cyan-400" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold text-slate-100 tracking-tight flex items-center gap-2">
+                Live Intelligence View
+                <span className="flex h-2 w-2 relative ml-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
+                </span>
+              </h2>
+              <div className="text-xs text-slate-400 font-mono mt-1 tracking-wider uppercase">Active Surveillance Grid</div>
+            </div>
           </div>
           <button 
             onClick={() => setShowSettings(true)}
-            className="flex items-center gap-2 bg-gray-900 border border-gray-700 hover:border-gray-500 hover:bg-gray-800 text-gray-300 px-4 py-2 rounded-lg transition-all shadow-sm"
+            className="flex items-center gap-2 bg-[#0f172a] border border-slate-700 hover:border-cyan-500/50 hover:bg-[#1e293b] text-slate-300 px-4 py-2.5 rounded-lg transition-all shadow-sm group"
           >
-            <Settings className="w-4 h-4" />
-            <span className="text-sm font-medium">Configure Feed</span>
+            <Settings className="w-4 h-4 group-hover:text-cyan-400 group-hover:rotate-90 transition-all duration-300" />
+            <span className="text-sm font-semibold tracking-wide">Configure Feed</span>
           </button>
         </div>
 
-        <div className="flex-1 bg-gray-900 border border-gray-800/80 rounded-xl overflow-hidden shadow-2xl relative flex flex-col group min-h-0">
+        <div className="flex-1 bg-[#020617] border border-slate-800 rounded-xl overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.5)] relative flex flex-col group min-h-0">
           {/* Overlay Status Bar */}
-          <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-black/80 to-transparent z-10 flex justify-between items-start pointer-events-none transition-opacity duration-300">
+          <div className="absolute top-0 left-0 right-0 p-4 bg-gradient-to-b from-[#020617]/90 to-transparent z-10 flex justify-between items-start pointer-events-none">
             <div className="flex gap-3">
-              <div className="flex items-center gap-2 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
-                </span>
-                <span className="text-xs font-semibold text-white tracking-wider uppercase">Live</span>
+              <div className="flex items-center gap-2 bg-[#020617]/80 backdrop-blur-md px-3 py-1.5 rounded-md border border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+                <span className="text-[10px] font-bold text-red-400 tracking-[0.2em] uppercase">Rec</span>
               </div>
-              <div className="flex items-center gap-2 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
-                <Plug className="w-3.5 h-3.5 text-gray-300" />
-                <span className="text-xs font-medium text-gray-200 font-mono truncate max-w-[200px]">
-                  SRC: {currentSource === '0' ? 'Webcam (0)' : currentSource.split('/').pop()}
-                </span>
+              <div className="flex items-center gap-2 bg-[#020617]/80 backdrop-blur-md px-3 py-1.5 rounded-md border border-slate-700/80 font-mono text-[10px] text-cyan-400 tracking-wider">
+                <Plug className="w-3.5 h-3.5 text-cyan-500" />
+                SRC: {currentSource === '0' ? 'DEV_00' : currentSource.split('/').pop()?.substring(0, 15)}
               </div>
             </div>
-            <div className="bg-blue-500/20 backdrop-blur-md border border-blue-500/30 px-3 py-1.5 rounded-full text-blue-300 text-xs font-semibold tracking-wide">
-              YOLOv8 + ByteTrack
+            <div className="flex gap-3">
+              <div className="bg-[#020617]/80 backdrop-blur-md border border-cyan-500/30 px-3 py-1.5 rounded-md flex items-center gap-2">
+                <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="text-cyan-300 text-[10px] font-bold tracking-[0.2em] uppercase">Engine: YOLOv8 + ByteTrack</span>
+              </div>
+              <div className="bg-[#020617]/80 backdrop-blur-md border border-slate-700/80 px-2 py-1.5 rounded-md">
+                <Maximize className="w-3.5 h-3.5 text-slate-400" />
+              </div>
             </div>
           </div>
 
-          <div className="flex-1 bg-black relative flex items-center justify-center min-h-0 overflow-hidden">
+          <div className="flex-1 bg-black relative flex items-center justify-center min-h-0 overflow-hidden" style={{ backgroundImage: 'radial-gradient(circle at center, #0f172a 0%, #000000 100%)' }}>
             {isUpdatingSource ? (
-              <div className="flex flex-col items-center gap-4 animate-pulse">
-                <div className="w-12 h-12 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
-                <div className="text-blue-400 font-medium tracking-wide">Connecting to Source...</div>
+              <div className="flex flex-col items-center gap-4">
+                <div className="relative">
+                  <div className="w-16 h-16 border-4 border-slate-800 rounded-full" />
+                  <div className="absolute top-0 left-0 w-16 h-16 border-4 border-cyan-500 rounded-full animate-spin border-t-transparent" />
+                  <Shield className="w-6 h-6 text-cyan-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                </div>
+                <div className="text-cyan-400 font-mono text-xs tracking-widest uppercase animate-pulse">Establishing Connection...</div>
               </div>
             ) : streamSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img 
                 src={streamSrc} 
                 alt="Live Stream" 
-                style={{ maxWidth: '100%', maxHeight: '100%', width: 'auto', height: 'auto', display: 'block' }}
+                className="w-full h-full object-contain"
               />
             ) : (
-              <div className="text-gray-600 font-medium tracking-widest uppercase">Stream Offline</div>
+              <div className="flex flex-col items-center gap-4 opacity-50">
+                <Video className="w-12 h-12 text-slate-500" />
+                <div className="text-slate-500 font-mono text-xs tracking-[0.3em] uppercase">Signal Lost</div>
+              </div>
             )}
             
-            {/* Minimalist reticle overlay */}
-            <div className="absolute inset-0 pointer-events-none opacity-20">
-              <div className="absolute top-1/2 left-0 right-0 h-px bg-blue-500/50" />
-              <div className="absolute left-1/2 top-0 bottom-0 w-px bg-blue-500/50" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 border border-blue-500/50 rounded-full" />
+            {/* Tactical overlay elements */}
+            <div className="absolute inset-0 pointer-events-none">
+              {/* Corner brackets */}
+              <div className="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-cyan-500/40" />
+              <div className="absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-cyan-500/40" />
+              <div className="absolute bottom-8 left-8 w-16 h-16 border-b-2 border-l-2 border-cyan-500/40" />
+              <div className="absolute bottom-8 right-8 w-16 h-16 border-b-2 border-r-2 border-cyan-500/40" />
+              
+              {/* Crosshairs */}
+              <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-cyan-500/20" />
+              <div className="absolute left-1/2 top-0 bottom-0 w-[1px] bg-cyan-500/20" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 border border-cyan-500/40 rounded-full" />
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 bg-cyan-400 rounded-full" />
+              
+              {/* Scanline effect */}
+              <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] opacity-20" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Sidebar Alerts */}
-      <div className="w-96 flex flex-col gap-4 mt-12">
-        <div className="flex items-center gap-3 mb-1 px-1">
-          <div className="p-1.5 bg-red-500/10 rounded-md border border-red-500/20">
-            <AlertTriangle className="w-4 h-4 text-red-500" />
+      <div className="w-96 flex flex-col gap-4 h-full">
+        <div className="bg-[#020617]/50 p-4 rounded-xl border border-slate-800/80 backdrop-blur-md shadow-lg flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-red-500/10 rounded-lg border border-red-500/20 shadow-[0_0_10px_rgba(239,68,68,0.1)]">
+              <AlertTriangle className="w-5 h-5 text-red-500 animate-pulse" />
+            </div>
+            <div>
+              <h3 className="font-bold text-slate-100 tracking-wide text-lg">Threat Log</h3>
+              <div className="text-[10px] text-slate-400 font-mono tracking-widest uppercase">Real-time alerts</div>
+            </div>
           </div>
-          <h3 className="font-semibold text-gray-200 tracking-wide">Threat Log</h3>
-          <div className="ml-auto text-xs font-medium bg-gray-800 text-gray-400 px-2.5 py-1 rounded-full">
-            {alerts.length} Today
+          <div className="text-right">
+            <div className="text-2xl font-black text-slate-100 font-mono leading-none">{alerts.length}</div>
+            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-bold mt-1">Today</div>
           </div>
         </div>
 
-        <div className="flex-1 bg-gray-900/50 backdrop-blur-xl border border-gray-800/80 rounded-xl overflow-hidden flex flex-col shadow-2xl">
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar relative">
+        <div className="flex-1 bg-[#020617]/80 backdrop-blur-xl border border-slate-800/80 rounded-xl overflow-hidden flex flex-col shadow-2xl relative">
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 via-amber-500 to-cyan-500 z-10" />
+          
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar relative z-0">
             {alerts.length === 0 ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-500 gap-3">
-                <Shield className="w-10 h-10 opacity-20" />
-                <div className="text-sm tracking-wide">Secure — No threats detected.</div>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 gap-4">
+                <div className="w-16 h-16 rounded-full border border-slate-800 flex items-center justify-center bg-slate-900/50">
+                  <Shield className="w-8 h-8 text-slate-600" />
+                </div>
+                <div className="text-xs font-mono tracking-[0.2em] uppercase">All Systems Secure</div>
               </div>
             ) : (
-              alerts.map((a) => (
-                <div key={`${a.id}-${a.timestamp}`} className="bg-gray-950/80 border border-gray-800/80 hover:border-gray-600 rounded-lg p-3.5 transition-all animate-in fade-in slide-in-from-right-4 shadow-sm group">
-                  <div className="flex gap-3.5">
-                    <div className="mt-0.5">{getAlertIcon(a.type)}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-start">
-                        <div className="font-medium capitalize text-gray-200 tracking-wide">{a.type.replace('_', ' ')}</div>
-                        <div className="text-[10px] text-gray-500 font-mono mt-1">
-                          {new Date(a.timestamp * 1000).toLocaleTimeString()}
+              alerts.map((a) => {
+                const style = getAlertStyle(a.type)
+                return (
+                  <div key={`${a.id}-${a.timestamp}`} className={`border ${style.border} ${style.bg} ${style.shadow} rounded-lg p-3.5 transition-all animate-in fade-in slide-in-from-right-4 backdrop-blur-sm group relative overflow-hidden`}>
+                    <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-white/20 to-transparent" />
+                    <div className="flex gap-3 relative z-10">
+                      <div className="mt-0.5">{style.icon}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between items-start">
+                          <div className="font-bold text-slate-200 tracking-wide text-sm">{a.type.split('_').map(w => w.toUpperCase()).join(' ')}</div>
+                          <div className="text-[10px] text-slate-400 font-mono bg-slate-950/50 px-1.5 py-0.5 rounded border border-slate-800">
+                            {new Date(a.timestamp * 1000).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' })}
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-gray-400 text-xs mt-1.5 flex items-center justify-between">
-                        <span className="truncate pr-2">Zone: <span className="text-gray-300">{a.zone}</span></span>
-                        <span className="bg-gray-800 px-2 py-0.5 rounded text-gray-400 font-mono text-[10px]">ID:{a.track_id}</span>
+                        <div className="text-slate-400 text-xs mt-2 flex items-center justify-between">
+                          <span className="truncate pr-2 font-medium">Zone: <span className="text-slate-200">{a.zone}</span></span>
+                          <span className="bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800 text-slate-400 font-mono text-[10px] tracking-wider uppercase">TRK-{String(a.track_id).padStart(4, '0')}</span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))
+                )
+              })
             )}
           </div>
         </div>
@@ -236,32 +280,38 @@ export default function Home() {
 
       {/* Settings Modal */}
       {showSettings && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in duration-200">
-          <div className="bg-gray-900 border border-gray-700 p-6 rounded-2xl max-w-md w-full shadow-2xl">
-            <h3 className="text-xl font-bold text-white mb-6">Configure Video Source</h3>
+        <div className="fixed inset-0 bg-[#020617]/80 backdrop-blur-md z-50 flex items-center justify-center animate-in fade-in duration-200">
+          <div className="bg-[#0f172a] border border-slate-700 p-8 rounded-2xl max-w-lg w-full shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden">
+            <div className="absolute top-0 left-0 right-0 h-1 bg-cyan-500" />
+            
+            <div className="flex items-center gap-3 mb-6">
+              <Settings className="w-6 h-6 text-cyan-400" />
+              <h3 className="text-xl font-bold text-slate-100 tracking-wide">Configure Stream Source</h3>
+            </div>
             
             <form onSubmit={handleUpdateSource} className="space-y-6">
               <div className="space-y-3">
-                <label className="text-sm font-medium text-gray-300">Source Type</label>
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">Source Type</label>
                 <div className="grid grid-cols-3 gap-3">
-                  <button type="button" onClick={() => { setSourceType('webcam'); setNewSource('0') }} className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${sourceType === 'webcam' ? 'border-blue-500 bg-blue-500/10 text-blue-400' : 'border-gray-700 hover:border-gray-600 text-gray-400'}`}>
+                  <button type="button" onClick={() => { setSourceType('webcam'); setNewSource('0') }} className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'webcam' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-500 hover:text-slate-300'}`}>
                     <Camera className="w-6 h-6" />
-                    <span className="text-xs font-medium">Webcam</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider">Device</span>
                   </button>
-                  <button type="button" onClick={() => { setSourceType('rtsp'); setNewSource('rtsp://') }} className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${sourceType === 'rtsp' ? 'border-blue-500 bg-blue-500/10 text-blue-400' : 'border-gray-700 hover:border-gray-600 text-gray-400'}`}>
+                  <button type="button" onClick={() => { setSourceType('rtsp'); setNewSource('rtsp://') }} className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'rtsp' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-500 hover:text-slate-300'}`}>
                     <Video className="w-6 h-6" />
-                    <span className="text-xs font-medium">RTSP Feed</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider">RTSP/IP</span>
                   </button>
-                  <button type="button" onClick={() => { setSourceType('file'); setNewSource(''); setSelectedFile(null) }} className={`flex flex-col items-center gap-2 p-3 rounded-xl border transition-all ${sourceType === 'file' ? 'border-blue-500 bg-blue-500/10 text-blue-400' : 'border-gray-700 hover:border-gray-600 text-gray-400'}`}>
+                  <button type="button" onClick={() => { setSourceType('file'); setNewSource(''); setSelectedFile(null) }} className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border transition-all ${sourceType === 'file' ? 'border-cyan-500 bg-cyan-500/10 text-cyan-400 shadow-[inset_0_0_15px_rgba(6,182,212,0.15)]' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700 text-slate-500 hover:text-slate-300'}`}>
                     <Film className="w-6 h-6" />
-                    <span className="text-xs font-medium">Upload File</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider">Upload</span>
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300">
-                  {sourceType === 'webcam' ? 'Device Index' : sourceType === 'rtsp' ? 'RTSP URL' : 'Upload Video File'}
+              <div className="space-y-3 bg-slate-900/50 p-4 rounded-xl border border-slate-800">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <Plug className="w-3 h-3 text-cyan-500" />
+                  {sourceType === 'webcam' ? 'Hardware Index' : sourceType === 'rtsp' ? 'Stream URI' : 'Video File Selection'}
                 </label>
                 {sourceType === 'file' ? (
                   <input 
@@ -269,7 +319,7 @@ export default function Home() {
                     type="file"
                     accept="video/mp4,video/x-m4v,video/*"
                     onChange={e => setSelectedFile(e.target.files?.[0] || null)}
-                    className="w-full bg-gray-950 border border-gray-700 rounded-lg p-2 text-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-all text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-500/10 file:text-blue-400 hover:file:bg-blue-500/20"
+                    className="w-full bg-[#020617] border border-slate-700 rounded-lg p-2 text-slate-300 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 focus:outline-none transition-all text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-[11px] file:font-bold file:uppercase file:tracking-wider file:bg-slate-800 file:text-slate-300 hover:file:bg-slate-700 cursor-pointer"
                     required
                   />
                 ) : (
@@ -278,27 +328,27 @@ export default function Home() {
                     type="text"
                     value={newSource ?? ''}
                     onChange={e => setNewSource(e.target.value)}
-                    className="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none transition-all font-mono text-sm"
-                    placeholder={sourceType === 'rtsp' ? 'rtsp://user:pass@ip/stream' : 'Device Index (e.g., 0)'}
+                    className="w-full bg-[#020617] border border-slate-700 rounded-lg p-3 text-cyan-300 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 focus:outline-none transition-all font-mono text-sm shadow-inner"
+                    placeholder={sourceType === 'rtsp' ? 'rtsp://user:pass@ip:port/stream' : 'e.g. 0 or 1'}
                     required
                   />
                 )}
               </div>
 
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-3 pt-4">
                 <button 
                   type="button" 
                   onClick={() => setShowSettings(false)}
-                  className="flex-1 bg-transparent border border-gray-600 hover:border-gray-500 text-gray-300 py-2.5 rounded-lg font-medium transition-colors"
+                  className="flex-1 bg-slate-900 border border-slate-700 hover:bg-slate-800 hover:border-slate-600 text-slate-300 py-3 rounded-lg font-bold text-sm tracking-wide transition-colors"
                 >
-                  Cancel
+                  CANCEL
                 </button>
                 <button 
                   type="submit"
                   disabled={isUpdatingSource}
-                  className="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white py-3 rounded-lg font-bold text-sm tracking-wide transition-all shadow-[0_0_15px_rgba(6,182,212,0.4)] disabled:opacity-50 disabled:shadow-none"
                 >
-                  {isUpdatingSource ? 'Connecting...' : 'Connect Source'}
+                  {isUpdatingSource ? 'INITIALIZING...' : 'INITIALIZE FEED'}
                 </button>
               </div>
             </form>

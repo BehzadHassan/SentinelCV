@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Plus, Trash2, Save, Camera } from 'lucide-react'
+import { Plus, Trash2, Save, Camera, Target, Crosshair, Shapes } from 'lucide-react'
 import { toast } from 'sonner'
 
 type Point = [number, number]
@@ -64,12 +64,12 @@ export default function ZoneEditor() {
       ctx.drawImage(bgImage, 0, 0, bgWidth, bgHeight)
     } else {
       // Draw background (simulated camera frame)
-      ctx.fillStyle = '#111827' // gray-900
+      ctx.fillStyle = '#020617' // slate-950
       ctx.fillRect(0, 0, canvas.width, canvas.height)
     }
     
     // Grid lines for reference
-    ctx.strokeStyle = '#1F2937' // gray-800
+    ctx.strokeStyle = 'rgba(6, 182, 212, 0.15)' // cyan-500 with low opacity
     ctx.lineWidth = 1
     for (let i = 0; i < canvas.width; i += 40) {
       ctx.beginPath()
@@ -86,18 +86,21 @@ export default function ZoneEditor() {
 
     // Draw saved zones
     zones.forEach(zone => {
-      drawPolygon(ctx, zone.polygon, zone.type === 'restricted' ? '#ef4444' : '#f59e0b', zone.name)
+      drawPolygon(ctx, zone.polygon, zone.type === 'restricted' ? '#ef4444' : zone.type === 'loitering' ? '#f59e0b' : '#eab308', zone.name)
     })
 
     // Draw current points
     if (currentPoints.length > 0) {
-      drawPolygon(ctx, currentPoints, '#3b82f6', '', false)
+      drawPolygon(ctx, currentPoints, '#06b6d4', '', false)
       // Draw handles
       currentPoints.forEach(p => {
-        ctx.fillStyle = '#60a5fa'
+        ctx.fillStyle = '#22d3ee'
+        ctx.shadowColor = '#06b6d4'
+        ctx.shadowBlur = 10
         ctx.beginPath()
         ctx.arc(p[0], p[1], 4, 0, Math.PI * 2)
         ctx.fill()
+        ctx.shadowBlur = 0 // Reset
       })
     }
   }
@@ -105,7 +108,7 @@ export default function ZoneEditor() {
   const drawPolygon = (ctx: CanvasRenderingContext2D, points: Point[], color: string, label: string, closed: boolean = true) => {
     if (points.length === 0) return
     
-    ctx.fillStyle = color + '33' // 20% opacity
+    ctx.fillStyle = color + '22' // ~15% opacity
     ctx.strokeStyle = color
     ctx.lineWidth = 2
     
@@ -123,8 +126,8 @@ export default function ZoneEditor() {
     
     if (label && points.length > 0) {
       ctx.fillStyle = color
-      ctx.font = '14px Arial'
-      ctx.fillText(label, points[0][0], points[0][1] - 10)
+      ctx.font = 'bold 12px "JetBrains Mono", monospace'
+      ctx.fillText(label.toUpperCase(), points[0][0], points[0][1] - 10)
     }
   }
 
@@ -166,10 +169,10 @@ export default function ZoneEditor() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updatedZones)
-    }).then(() => toast.success("Zone saved successfully"))
+    }).then(() => toast.success("Zone configuration secured"))
       .catch(err => {
         console.error("Failed to save zones", err)
-        toast.error("Failed to save zone to server")
+        toast.error("Failed to commit zone to server")
       })
   }
 
@@ -180,111 +183,150 @@ export default function ZoneEditor() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(updatedZones)
-    }).then(() => toast.success("Zone deleted"))
+    }).then(() => toast.success("Zone removed from active configuration"))
   }
 
   return (
-    <div className="flex gap-6 h-[calc(100vh-6rem)]">
-      <div className="flex-1 bg-gray-900 border border-gray-800 rounded-lg p-6 flex flex-col items-center justify-center">
-        <div className="mb-4 w-full max-w-[800px] flex justify-between items-center">
-          <h2 className="font-semibold text-gray-200">Draw Polygon</h2>
-          <div className="flex gap-4 items-center">
+    <div className="flex gap-6 h-[calc(100vh-6rem)] relative z-10 pt-6">
+      <div className="flex-1 bg-[#020617]/50 border border-slate-800/80 rounded-xl p-6 flex flex-col items-center justify-center shadow-lg backdrop-blur-md relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent"></div>
+        
+        <div className="mb-6 w-full max-w-[800px] flex justify-between items-end relative z-10">
+          <div>
+            <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
+              <Crosshair className="w-5 h-5 text-cyan-400" />
+              Zone Calibration
+            </h2>
+            <p className="text-xs text-slate-400 font-mono mt-1 tracking-wider uppercase">Define Spatial Boundaries</p>
+          </div>
+          <div className="flex gap-3 items-center">
             <button 
               onClick={captureFrame}
-              className="text-sm text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-bold tracking-wider text-cyan-400 hover:text-cyan-300 flex items-center gap-1.5 transition-colors border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 rounded-md hover:bg-cyan-500/20"
             >
-              <Camera className="w-4 h-4" /> Refresh Frame
+              <Camera className="w-3.5 h-3.5" /> REFRESH FRAME
             </button>
             <button 
               onClick={() => setCurrentPoints([])}
-              className="text-sm text-gray-400 hover:text-white transition-colors"
+              className="text-xs font-bold tracking-wider text-slate-400 hover:text-red-400 flex items-center gap-1.5 transition-colors border border-slate-700 bg-slate-900/50 px-3 py-1.5 rounded-md hover:border-red-500/30 hover:bg-red-500/10"
             >
-              Clear current
+              <Trash2 className="w-3.5 h-3.5" /> CLEAR POINTS
             </button>
           </div>
         </div>
         
-        <div className="relative w-full max-w-[800px] flex justify-center bg-black border border-gray-700 shadow-inner rounded overflow-hidden">
+        <div className="relative w-full max-w-[800px] flex justify-center bg-black border border-slate-800 shadow-[0_0_30px_rgba(0,0,0,0.8)] rounded-lg overflow-hidden group">
           <canvas
             ref={canvasRef}
             width={bgWidth}
             height={bgHeight}
             onClick={handleCanvasClick}
-            className="cursor-crosshair w-full h-auto object-contain"
+            className="cursor-crosshair w-full h-auto object-contain relative z-10"
           />
+          <div className="absolute inset-0 pointer-events-none opacity-20 z-20 transition-opacity group-hover:opacity-100">
+            <div className="absolute top-0 bottom-0 left-1/2 w-[1px] bg-cyan-500/30" />
+            <div className="absolute left-0 right-0 top-1/2 h-[1px] bg-cyan-500/30" />
+          </div>
         </div>
-        <div className="mt-4 text-sm text-gray-500 w-full max-w-[800px] text-center">
-          Click on the canvas to draw points. Connect at least 3 points to form a polygon.
+        
+        <div className="mt-6 text-[10px] text-slate-500 w-full max-w-[800px] text-center font-mono uppercase tracking-[0.2em] flex items-center justify-center gap-2">
+          <Target className="w-3.5 h-3.5 text-cyan-500" />
+          Click on canvas to plot coordinates. Connect minimum 3 nodes to register boundary.
         </div>
       </div>
 
-      <div className="w-96 flex flex-col gap-4">
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 shadow-lg">
-          <h3 className="font-semibold mb-4 text-gray-200">New Zone Details</h3>
+      <div className="w-[400px] flex flex-col gap-6">
+        <div className="bg-[#020617]/50 border border-slate-800/80 rounded-xl p-5 shadow-lg backdrop-blur-md relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-1 h-full bg-cyan-500" />
+          <h3 className="font-bold mb-5 text-slate-100 flex items-center gap-2">
+            <Shapes className="w-4 h-4 text-cyan-400" />
+            Parameter Configuration
+          </h3>
           
-          <div className="space-y-4">
+          <div className="space-y-5">
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Zone Name</label>
+              <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mb-1.5">Zone Identifier</label>
               <input 
                 type="text" 
                 value={zoneName || ''}
                 onChange={e => setZoneName(e.target.value)}
-                className="w-full bg-gray-950 border border-gray-800 rounded p-2 text-white focus:border-blue-500 focus:outline-none"
-                placeholder="e.g. Server Room Door"
+                className="w-full bg-[#0f172a] border border-slate-700 rounded-lg p-2.5 text-slate-200 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 focus:outline-none transition-all shadow-inner font-mono text-sm"
+                placeholder="e.g. SECTOR_7G"
               />
             </div>
             
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Rule Type</label>
+              <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mb-1.5">Rule Class</label>
               <select 
                 value={activeZoneType || 'restricted'}
                 onChange={e => setActiveZoneType(e.target.value)}
-                className="w-full bg-gray-950 border border-gray-800 rounded p-2 text-white focus:border-blue-500 focus:outline-none"
+                className="w-full bg-[#0f172a] border border-slate-700 rounded-lg p-2.5 text-slate-200 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 focus:outline-none transition-all shadow-inner font-mono text-sm tracking-wide"
               >
-                <option value="restricted">Restricted Area (Breach)</option>
-                <option value="loitering">Loitering</option>
-                <option value="abandoned_object">Abandoned Object</option>
+                <option value="restricted">CRITICAL (BREACH)</option>
+                <option value="loitering">WARNING (LOITERING)</option>
+                <option value="abandoned_object">ALERT (ABANDONED)</option>
               </select>
             </div>
             
             {activeZoneType !== 'restricted' && (
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Threshold (seconds)</label>
+                <label className="block text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em] mb-1.5 flex justify-between items-center">
+                  <span>Threshold Duration</span>
+                  <span className="text-cyan-400">{threshold}s</span>
+                </label>
                 <input 
-                  type="number" 
-                  value={Number.isNaN(threshold) ? '' : threshold}
+                  type="range"
+                  min="5"
+                  max="300"
+                  value={Number.isNaN(threshold) ? 30 : threshold}
                   onChange={e => setThreshold(parseInt(e.target.value))}
-                  className="w-full bg-gray-950 border border-gray-800 rounded p-2 text-white focus:border-blue-500 focus:outline-none"
+                  className="w-full h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 mt-2"
                 />
               </div>
             )}
             
             <button 
               onClick={saveZone}
-              className="w-full bg-blue-600 hover:bg-blue-500 text-white rounded p-2 flex items-center justify-center gap-2 transition-colors font-medium"
+              className="w-full bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg p-3 flex items-center justify-center gap-2 transition-all font-bold text-sm tracking-wider shadow-[0_0_15px_rgba(6,182,212,0.3)] mt-2"
             >
               <Save className="w-4 h-4" />
-              Save Zone
+              COMMIT PARAMETERS
             </button>
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-lg p-4 shadow-lg flex-1 overflow-y-auto custom-scrollbar">
-          <h3 className="font-semibold mb-4 text-gray-200">Configured Zones</h3>
+        <div className="bg-[#020617]/50 border border-slate-800/80 rounded-xl p-5 shadow-lg backdrop-blur-md flex-1 overflow-y-auto custom-scrollbar flex flex-col min-h-0">
+          <h3 className="font-bold mb-4 text-slate-100 flex items-center justify-between">
+            <span>Active Protocols</span>
+            <span className="text-[10px] font-mono bg-slate-800 text-cyan-400 px-2 py-0.5 rounded-full">{zones.length} LOADED</span>
+          </h3>
           
-          <div className="space-y-3">
+          <div className="space-y-3 flex-1 overflow-y-auto pr-1">
             {zones.length === 0 ? (
-              <div className="text-gray-500 text-sm">No zones configured</div>
+              <div className="text-slate-500 text-xs font-mono uppercase tracking-widest text-center py-8">No protocols active</div>
             ) : (
               zones.map((zone, idx) => (
-                <div key={idx} className="bg-gray-950 border border-gray-800 rounded p-3 flex justify-between items-center group">
-                  <div>
-                    <div className="font-medium text-sm text-gray-200">{zone.name}</div>
-                    <div className="text-xs text-gray-500 mt-1 capitalize">{zone.type.replace('_', ' ')}</div>
+                <div key={idx} className="bg-[#0f172a]/80 border border-slate-700 rounded-lg p-3.5 flex justify-between items-center group hover:border-cyan-500/50 transition-colors relative overflow-hidden">
+                  <div className={`absolute left-0 top-0 bottom-0 w-1 ${
+                    zone.type === 'restricted' ? 'bg-red-500' : 
+                    zone.type === 'loitering' ? 'bg-amber-500' : 'bg-yellow-500'
+                  }`} />
+                  <div className="pl-2">
+                    <div className="font-bold text-sm text-slate-200 uppercase tracking-wide">{zone.name}</div>
+                    <div className="text-[10px] text-slate-500 mt-1 font-mono uppercase tracking-[0.15em] flex items-center gap-2">
+                      <span className={
+                        zone.type === 'restricted' ? 'text-red-400' : 
+                        zone.type === 'loitering' ? 'text-amber-400' : 'text-yellow-400'
+                      }>{zone.type.replace('_', ' ')}</span>
+                      {zone.type !== 'restricted' && (
+                        <span className="text-slate-600">| THRESHOLD: {zone.threshold}s</span>
+                      )}
+                    </div>
                   </div>
                   <button 
                     onClick={() => deleteZone(idx)}
-                    className="text-gray-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
+                    className="text-slate-600 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all bg-slate-900 p-2 rounded-md border border-slate-800 hover:border-red-500/30"
+                    title="Remove Protocol"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

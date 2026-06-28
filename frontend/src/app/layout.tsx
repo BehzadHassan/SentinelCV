@@ -1,6 +1,6 @@
 'use client'
 
-import { Inter } from 'next/font/google'
+import { Inter, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -8,7 +8,8 @@ import { useEffect, useState, ReactNode } from 'react'
 import { Activity, Shield, Camera, LayoutDashboard, History, Settings, Video, Wifi, WifiOff, Loader2, Monitor } from 'lucide-react'
 import { Toaster } from 'sonner'
 
-const inter = Inter({ subsets: ['latin'] })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
 function ServerStatus() {
   const [status, setStatus] = useState<'online' | 'offline' | 'connecting'>('connecting')
@@ -43,16 +44,16 @@ function ServerStatus() {
   }, [])
 
   return (
-    <div className="p-4 border-t border-gray-800/60 bg-gray-900/30">
+    <div className="p-4 border-t border-slate-800/60 bg-slate-950/50">
       <div className="flex flex-col gap-2 px-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Server Link</span>
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">System Link</span>
           {status === 'online' ? (
-            <Wifi className="w-4 h-4 text-emerald-500" />
+            <Wifi className="w-3.5 h-3.5 text-cyan-500" />
           ) : status === 'offline' ? (
-            <WifiOff className="w-4 h-4 text-red-500" />
+            <WifiOff className="w-3.5 h-3.5 text-red-500" />
           ) : (
-            <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />
           )}
         </div>
         
@@ -60,18 +61,18 @@ function ServerStatus() {
           {status === 'online' ? (
             <>
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)]"></span>
               </span>
-              <span className="text-emerald-400 font-medium tracking-wide">Online</span>
-              <span className="ml-auto text-xs font-mono text-emerald-500/70">{latency}ms</span>
+              <span className="text-cyan-400 font-semibold tracking-wide text-xs">ONLINE</span>
+              <span className="ml-auto text-xs font-mono text-cyan-500/70">{latency}ms</span>
             </>
           ) : status === 'offline' ? (
             <>
               <span className="relative flex h-2 w-2">
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></span>
               </span>
-              <span className="text-red-400 font-medium tracking-wide">Offline</span>
+              <span className="text-red-400 font-semibold tracking-wide text-xs">OFFLINE</span>
             </>
           ) : (
             <>
@@ -79,7 +80,7 @@ function ServerStatus() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
               </span>
-              <span className="text-blue-400 font-medium tracking-wide">Searching...</span>
+              <span className="text-blue-400 font-semibold tracking-wide text-xs">SEARCHING</span>
             </>
           )}
         </div>
@@ -92,11 +93,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
 
   const navItems = [
-    { name: 'Live Monitor', path: '/', icon: <Video className="w-5 h-5" /> },
-    { name: 'Zone Rules', path: '/zones', icon: <LayoutDashboard className="w-5 h-5" /> },
-    { name: 'Alert History', path: '/alerts', icon: <History className="w-5 h-5" /> },
-    { name: 'Analytics', path: '/analytics', icon: <Activity className="w-5 h-5" /> },
-    { name: 'Test Feed', path: '/test', icon: <Monitor className="w-5 h-5" /> },
+    { name: 'Live Monitor', path: '/', icon: <Video className="w-4 h-4" /> },
+    { name: 'Zone Rules', path: '/zones', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { name: 'Alert History', path: '/alerts', icon: <History className="w-4 h-4" /> },
+    { name: 'Analytics', path: '/analytics', icon: <Activity className="w-4 h-4" /> },
+    { name: 'Test Feed', path: '/test', icon: <Monitor className="w-4 h-4" /> },
   ]
 
   return (
@@ -104,39 +105,42 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <title>SentinelCV Enterprise</title>
       </head>
-      <body className={`${inter.className} bg-gray-950 text-white h-screen overflow-hidden flex antialiased selection:bg-blue-500/30`}>
+      <body className={`${inter.variable} ${mono.variable} font-sans bg-[#020617] text-slate-200 h-screen overflow-hidden flex antialiased selection:bg-cyan-500/30`}>
         {/* Sidebar */}
-        <aside className="w-64 bg-gray-900/50 border-r border-gray-800/60 backdrop-blur-xl flex flex-col fixed inset-y-0 z-50">
-          <div className="p-6 flex items-center gap-3 border-b border-gray-800/60">
-            <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg shadow-lg shadow-blue-500/20">
-              <Shield className="w-6 h-6 text-white" />
+        <aside className="w-[260px] bg-[#020617]/95 border-r border-slate-800/80 backdrop-blur-2xl flex flex-col fixed inset-y-0 z-50 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
+          <div className="h-20 flex items-center gap-3 px-6 border-b border-slate-800/80 bg-slate-900/20">
+            <div className="p-2 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-lg shadow-[0_0_15px_rgba(6,182,212,0.3)] border border-cyan-400/20">
+              <Shield className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="font-bold text-lg tracking-tight bg-gradient-to-r from-gray-100 to-gray-400 bg-clip-text text-transparent">
+              <h1 className="font-bold text-lg tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
                 SentinelCV
               </h1>
-              <div className="text-[10px] uppercase tracking-widest text-blue-400 font-semibold mt-0.5">Enterprise</div>
+              <div className="text-[9px] uppercase tracking-[0.3em] text-cyan-400 font-bold mt-0.5 opacity-80">Command Center</div>
             </div>
           </div>
 
-          <div className="flex-1 py-6 px-4 flex flex-col gap-2">
-            <div className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2 px-2">Navigation</div>
+          <div className="flex-1 py-6 px-4 flex flex-col gap-1.5 overflow-y-auto custom-scrollbar">
+            <div className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mb-3 px-3">Navigation</div>
             {navItems.map((item) => {
               const isActive = pathname === item.path
               return (
                 <Link
                   key={item.path}
                   href={item.path}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group ${
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-all duration-300 group relative overflow-hidden ${
                     isActive 
-                      ? 'bg-blue-500/10 text-blue-400 font-medium border border-blue-500/20' 
-                      : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200'
+                      ? 'bg-cyan-500/10 text-cyan-50 border border-cyan-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]' 
+                      : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-transparent'
                   }`}
                 >
-                  <div className={`${isActive ? 'text-blue-400' : 'text-gray-500 group-hover:text-gray-300'} transition-colors`}>
+                  {isActive && (
+                    <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
+                  )}
+                  <div className={`${isActive ? 'text-cyan-400' : 'text-slate-500 group-hover:text-slate-300'} transition-colors relative z-10`}>
                     {item.icon}
                   </div>
-                  {item.name}
+                  <span className="text-sm font-medium tracking-wide relative z-10">{item.name}</span>
                 </Link>
               )
             })}
@@ -146,17 +150,23 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 ml-64 p-6 overflow-hidden relative h-screen flex flex-col">
+        <main className="flex-1 ml-[260px] p-6 overflow-hidden relative h-screen flex flex-col">
+          {/* Background Pattern with Blur */}
+          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] bg-fixed opacity-20 pointer-events-none -z-20"></div>
+          <div className="absolute inset-0 backdrop-blur-[3px] pointer-events-none -z-20 bg-[#020617]/40"></div>
+
           {/* Subtle background glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[500px] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none -z-10" />
+          <div className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-3/4 h-[600px] bg-cyan-900/10 blur-[150px] rounded-full pointer-events-none -z-10" />
+          <div className="absolute bottom-[-20%] right-[-10%] w-1/2 h-[500px] bg-blue-900/10 blur-[150px] rounded-full pointer-events-none -z-10" />
           
-          <div className="max-w-7xl mx-auto flex-1 flex flex-col min-h-0 w-full">
+          <div className="max-w-[1600px] mx-auto flex-1 flex flex-col min-h-0 w-full relative z-10">
             {children}
           </div>
         </main>
         
-        <Toaster theme="dark" position="top-right" />
+        <Toaster theme="dark" position="top-right" toastOptions={{ className: 'bg-slate-900 border-slate-800 text-slate-200' }} />
       </body>
     </html>
   )
 }
+
